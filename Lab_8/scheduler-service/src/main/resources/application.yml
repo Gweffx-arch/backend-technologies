@@ -1,0 +1,13 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: scheduler-service
+  quartz:
+    job-store-type: memory
+  rabbitmq:
+    host: 
+    port: 
+    username: 
+    password: 
