@@ -1,0 +1,25 @@
+services:
+  catalog-service:
+    build:
+      context: ./catalog-service
+    container_name: bookstore-catalog-service
+    ports:
+      - "8081:8081"
+      - "9091:9091"
+    environment:
+      CATALOG_GRPC_SERVER_ENABLED: "true"
+      CATALOG_GRPC_SERVER_PORT: 9091
+
+  scheduler-service:
+    build:
+      context: ./scheduler-service
+    container_name: bookstore-scheduler-service
+    ports:
+      - "8082:8082"
+    environment:
+      CATALOG_CLIENT_TRANSPORT: grpc
+      CATALOG_REST_BASE_URL: http://catalog-service:8081
+      CATALOG_GRPC_HOST: catalog-service
+      CATALOG_GRPC_PORT: 9091
+    depends_on:
+      - catalog-service
