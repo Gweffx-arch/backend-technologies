@@ -1,0 +1,57 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: scheduler-service
+  datasource:
+    url: ${SCHEDULER_DB_URL:jdbc:h2:mem:schedulerdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+catalog:
+  client:
+    transport: ${CATALOG_CLIENT_TRANSPORT:http}
+    rest:
+      base-url: ${CATALOG_REST_BASE_URL:http://localhost:8081}
+      connect-timeout: 1s
+      read-timeout: 2s
+    grpc:
+      host: ${CATALOG_GRPC_HOST:localhost}
+      port: ${CATALOG_GRPC_PORT:9091}
+      deadline: 2s
+
+resilience4j:
+  retry:
+    instances:
+      catalogClient:
+        max-attempts: 3
+        wait-duration: 200ms
+        retry-exceptions:
+          - com.example.scheduler.exception.RemoteServiceUnavailableException
+        ignore-exceptions:
+          - com.example.scheduler.exception.RemoteResourceNotFoundException
+  circuitbreaker:
+    instances:
+      catalogClient:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 4
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 5s
+        permitted-number-of-calls-in-half-open-state: 2
+        automatic-transition-from-open-to-half-open-enabled: true
+        record-exceptions:
+          - com.example.scheduler.exception.RemoteServiceUnavailableException
+        ignore-exceptions:
+          - com.example.scheduler.exception.RemoteResourceNotFoundException
+
+scheduler:
+  audit:
+    fixed-delay-ms: 5000
+    lock-at-most-for: 10s
+    lock-at-least-for: 3s
