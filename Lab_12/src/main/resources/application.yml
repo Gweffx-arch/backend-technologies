@@ -1,0 +1,17 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: order-reporting-pdf
+  freemarker:
+    enabled: false
+
+report:
+  timezone: Europe/Kyiv
+  storage-dir: ./generated-reports
+  fonts:
+    regular: /reports/fonts/CyrillicRegular.ttf
+    bold: /reports/fonts/CyrillicBold.ttf
+  admin:
+    max-rows: 50
